@@ -1,68 +1,383 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b4f8a">
-<title>MTG – État véhicule</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d4ed8">
+<title>MTG Signatures</title>
 <style>
-:root{--bleu:#0b4f8a;--vert:#1f9d55;--rouge:#d64545;--gris:#6b7280;--fond:#f3f5f8;--carte:#fff;--txt:#1f2937}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,Roboto,sans-serif;background:var(--fond);color:var(--txt);font-size:17px}
-header{background:var(--bleu);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px}
-header h1{font-size:19px;margin:0;flex:1}
-header button{background:none;border:0;color:#fff;font-size:24px;padding:4px 8px}
-.bar{height:5px;background:#dbe3ec}.bar div{height:100%;background:var(--vert);width:0;transition:width .3s}
-main{padding:16px;max-width:640px;margin:auto;padding-bottom:110px}
-.carte{background:var(--carte);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-h2{font-size:20px;margin:0 0 4px}.sous{color:var(--gris);font-size:15px;margin:0 0 14px}
-label{display:block;font-weight:600;margin:12px 0 6px}
-input,select,textarea{width:100%;font-family:inherit;font-size:17px;padding:13px;border:1.5px solid #cbd5e1;border-radius:10px;background:#fff;color:var(--txt)}
-textarea{min-height:80px}
-.item{border-top:1px solid #eef1f5;padding:12px 0}.item:first-of-type{border-top:0}
-.item .nom{font-weight:600;margin-bottom:8px}
-.choix{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.choix button{padding:13px 4px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;font-size:16px;font-weight:600;color:var(--gris)}
-.choix .ok.on{background:var(--vert);border-color:var(--vert);color:#fff}
-.choix .def.on{background:var(--rouge);border-color:var(--rouge);color:#fff}
-.choix .na.on{background:var(--gris);border-color:var(--gris);color:#fff}
-.defaut{margin-top:10px;display:none}.defaut.on{display:block}
-.photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.photos img{width:72px;height:72px;object-fit:cover;border-radius:8px}
-.btn{display:block;width:100%;padding:16px;border:0;border-radius:12px;font-size:18px;font-weight:700;background:var(--bleu);color:#fff;margin-top:10px}
-.btn.sec{background:#e2e8f0;color:var(--txt)}.btn.vert{background:var(--vert)}
-.pied{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 8px rgba(0,0,0,.1);display:flex;gap:10px}
-.pied .btn{margin:0}
-.tuile{display:flex;align-items:center;gap:14px;padding:18px;font-size:19px;font-weight:700;background:#fff;border-radius:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);border:0;width:100%;text-align:left;color:var(--txt)}
-.tuile span{font-size:30px}
-.resume li{margin:4px 0}.r{color:var(--rouge);font-weight:600}
-.info{background:#e8f1fb;border-radius:10px;padding:12px;font-size:15px}
-.cache{display:none}
-.aide h3{margin:18px 0 6px;font-size:17px;color:var(--bleu)}.aide p,.aide li{font-size:15px;line-height:1.45}.aide ol,.aide ul{padding-left:20px;margin:6px 0}
-.flotte{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.veh{position:relative;padding:14px 6px;border-radius:10px;border:2px solid #9aa7b6;background:#fff;color:var(--txt);font-size:19px;font-weight:800;letter-spacing:1px;font-family:ui-monospace,'Roboto Mono',monospace;text-align:center}
-.veh i{position:absolute;top:3px;right:5px;font-style:normal;font-size:11px;font-weight:700;letter-spacing:0;color:#fff;background:var(--rouge);border-radius:5px;padding:1px 4px;font-family:system-ui,sans-serif}
-.veh.on{border-color:var(--bleu);background:#e8f1fb;box-shadow:0 0 0 2px var(--bleu) inset}
-.veh.hs{opacity:.6}
-.carbu{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.carbu button{padding:14px 2px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;font-size:15px;font-weight:700;color:var(--gris)}
-.carbu button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
-.champ{border-radius:10px;transition:background .2s}
-.champ.manque{background:#fdecec;box-shadow:0 0 0 2px var(--rouge);padding-left:8px;padding-right:8px}
-.champ.manque label:not(.photo),.champ.manque .nom{color:var(--rouge)}
-.champ.manque input,.champ.manque textarea{border-color:var(--rouge)}
-.alerte{background:#fdecec;color:var(--rouge);font-weight:700;border-radius:10px;padding:10px 12px;margin:6px 0 8px;font-size:15px}
-.btn.attente{opacity:.45}
+  *{box-sizing:border-box} html,body{overscroll-behavior:none} body.bloque{overflow:hidden;position:fixed;left:0;right:0} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f1f5f9;color:#0f172a;font-size:17px}
+  header{background:#1d4ed8;color:#fff;padding:14px 18px} header h1{margin:0;font-size:20px} header p{margin:4px 0 0;opacity:.9;font-size:15px}
+  main{max-width:900px;margin:0 auto;padding:14px}
+  .carte{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+  .tete{display:flex;align-items:center;gap:10px;flex-wrap:wrap} .tete h2{margin:0;font-size:18px;flex:1;min-width:200px}
+  .aide{color:#64748b;font-size:14px;margin:4px 0 8px}
+  button{font:inherit;border-radius:10px;border:1px solid #cbd5e1;background:#fff;padding:10px 16px;cursor:pointer}
+  button.bleu{background:#1d4ed8;color:#fff;border-color:#1d4ed8} button.vert{background:#15803d;color:#fff;border-color:#15803d}
+  button.lien{border:0;background:none;color:#1d4ed8;padding:6px} button:disabled{opacity:.5}
+  .ligne{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #f1f5f9}
+  .ligne img{height:46px;width:130px;object-fit:contain;border:1px solid #e2e8f0;border-radius:6px;background:#fff}
+  .ligne .t{flex:1;min-width:0} .ligne .n{font-weight:600} .ligne .d{color:#64748b;font-size:14px}
+  .vide{color:#94a3b8;font-size:15px;padding:6px 0}
+  .barre{position:sticky;bottom:0;background:#fff;border-top:1px solid #e2e8f0;padding:12px 14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+  .barre .etat{flex:1;min-width:200px;color:#475569;font-size:15px}
+  .fond{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:8px;z-index:9}
+  .modal{background:#fff;border-radius:16px;width:100%;max-width:880px;max-height:100%;overflow:auto;padding:16px}
+  .modal h3{margin:0 0 10px;font-size:19px}
+  .grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+  label span{display:block;color:#475569;font-size:14px;margin-bottom:4px}
+  input,select{font:inherit;width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}
+  .plein{position:fixed;inset:0;z-index:10;background:#f8fafc;display:flex;flex-direction:column;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+  .plein .haut{padding:10px 14px;background:#fff;border-bottom:1px solid #e2e8f0}
+  .plein .haut b{font-size:17px} .plein .haut div{color:#64748b;font-size:13px}
+  .plein .zone{flex:1;min-height:0;padding:10px;position:relative}
+  .plein canvas{display:block;width:100%;height:100%;border:2px dashed #93c5fd;border-radius:12px;background:#fff;touch-action:none}
+  .plein .ligneSig{position:absolute;left:28px;right:28px;bottom:32%;border-bottom:1px solid #cbd5e1;pointer-events:none}
+  .plein .indic{position:absolute;left:0;right:0;top:45%;text-align:center;color:#cbd5e1;font-size:22px;pointer-events:none}
+  .plein .bas{display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e2e8f0}
+  .plein .bas button{flex:1;padding:14px 8px} .plein .tourne{color:#1d4ed8;font-size:13px;margin-top:2px}
+  .err{color:#b91c1c;font-size:15px;min-height:20px;margin-top:6px}
+  .msg{padding:12px 14px;border-radius:10px;margin-bottom:12px;font-size:15px} .msg.ok{background:#dcfce7;color:#14532d} .msg.ko{background:#fee2e2;color:#7f1d1d} .msg.info{background:#e0f2fe;color:#0c4a6e}
+  @media (max-width:600px){
+    body{font-size:16px} main{padding:10px} .carte{padding:12px}
+    .tete button.bleu{width:100%} .ligne img{width:92px;height:40px} .ligne .d{font-size:13px}
+    .barre{padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:8px} .barre .etat{min-width:100%;font-size:14px}
+    .barre button{flex:1;padding:12px 6px}
+  }
+.msg a.bouton{background:#1d4ed8;color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:600}
+  .version{color:#94a3b8;font-size:12px;text-align:center;padding:10px}
 </style>
 </head>
 <body>
-<header><button id="retour" class="cache" aria-label="Retour">←</button><h1 id="titre">État véhicule</h1><button id="aide" aria-label="Aide">?</button><button id="reglages" aria-label="Paramètres">⚙</button></header>
-<div class="bar"><div id="prog"></div></div>
-<main id="vue"></main>
-<div class="pied cache" id="pied"><button class="btn sec" id="prec">Précédent</button><button class="btn" id="suiv">Suivant</button></div>
-<script src="app.js"></script>
+<header><h1 id="titre">Signatures – plan de prévention</h1><p id="soustitre"></p></header>
+<main id="app"></main>
+<div class="version">MTG Signatures · version <span id="ver"></span> · les signatures restent sur cet appareil jusqu'à l'envoi dans Element</div>
+<script>
+'use strict';
+var VERSION_APP = 3;
+// NATIF = page ouverte dans l'application Android « MTG Véhicule » (APK Capacitor) : plein écran, partage natif.
+var NATIF = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+var ANDROID = /Android/i.test(navigator.userAgent);
+var APPLI = 'fr.mtg.etatvehicule';
+document.getElementById('ver').textContent = VERSION_APP + (NATIF ? ' · app Android' : '');
+
+// ───────── lecture du lien ─────────
+function decoder(code) {
+  try {
+    var b = code.replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
+    var bin = atob(b), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    var o = JSON.parse(new TextDecoder().decode(u));
+    if (!o || o.v !== 1 || !o.id || !o.ref) return null; return o;
+  } catch (e) { return null; }
+}
+function codeDans(texte) { var m = /[#&?]p=([A-Za-z0-9_-]+)/.exec(String(texte || '')); return m ? m[1] : ''; }
+function lireLien() { var c = codeDans(location.hash); return c ? decoder(c) : null; }
+var PLAN = lireLien();
+var CLE = PLAN ? 'mtg-signatures-' + PLAN.ref : '';
+var ETAT = { lot: '', signatures: [], envoyeLe: '' };
+function uuid() { if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  var b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+  var h = Array.from(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
+  return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20); }
+function charger() { try { var s = JSON.parse(localStorage.getItem(CLE) || 'null'); if (s && s.signatures) ETAT = s; } catch (e) {} if (!ETAT.lot) ETAT.lot = uuid(); ETAT.plan = PLAN; ETAT.vu = new Date().toISOString(); sauver(); }
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(ETAT)); return true; } catch (e) { alerte('ko', 'Mémoire de la tablette pleine : envoyez la feuille dans Element maintenant.'); return false; } }
+
+// ───────── affichage ─────────
+var SECTIONS = [
+  { type: 'visite', titre: "Visite d'inspection commune", aide: 'Responsable ONERA, entreprise extérieure, SLSE, CSSCT… — feuille de présence du plan.', bouton: 'Faire signer un participant', champs: ['qualite', 'entreprise'] },
+  { type: 'entreprise', titre: 'Émargement des entreprises', aide: "Chef d'entreprise ou représentant de chaque entreprise intervenante.", bouton: 'Faire signer une entreprise', champs: ['entreprise'], max: 'ne' },
+  { type: 'personnel', titre: "Émargement du personnel de l'entreprise extérieure", aide: 'Chaque intervenant atteste avoir pris connaissance des règles et mesures du plan de prévention.', bouton: 'Faire signer un intervenant', champs: ['entreprise', 'fonction'], max: 'np' },
+  { type: 'convention', titre: 'Convention de prêt de matériel', aide: "Seulement si l'ONERA prête un appareil de levage.", conv: true }
+];
+var QUALITES = ["Responsable ONERA de l’opération", 'Entreprise extérieure', 'SLSE', 'Secrétaire CSSCT', 'Autre'];
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function frHeure(iso) { var d = new Date(iso); return d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
+var MESSAGE = null;
+function alerte(genre, texte) { MESSAGE = { genre: genre, texte: texte }; rendre(); window.scrollTo(0, 0); }
+
+function encoder(o) { var u = new TextEncoder().encode(JSON.stringify(o)), b = ''; for (var i = 0; i < u.length; i++) b += String.fromCharCode(u[i]);
+  return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function allerA(code) { if (location.hash === '#p=' + code) location.reload(); else location.hash = 'p=' + code; }
+function ouvrirColle() { var c = codeDans(val('lienColle')); if (!c || !decoder(c)) { document.getElementById('lienErr').textContent = 'Lien non reconnu : copiez le lien complet reçu dans Element.'; return; } allerA(c); }
+function ouvrirBrouillon(ref) { try { var s = JSON.parse(localStorage.getItem('mtg-signatures-' + ref)); if (s && s.plan) allerA(encoder(s.plan)); } catch (e) {} }
+function rendre() {
+  var app = document.getElementById('app');
+  if (!PLAN) {
+    var brouillons = [];
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf('mtg-signatures-') !== 0) continue;
+      var s = JSON.parse(localStorage.getItem(k)); if (s && s.plan) brouillons.push(s); } } catch (e) {}
+    brouillons.sort(function (a, b) { return (b.vu || '') < (a.vu || '') ? -1 : 1; });
+    var hh = '<div class="carte"><h2>Ouvrir un plan</h2><p class="aide">Dans Gestion MTG : fiche du plan › onglet Signatures › « Copier le lien pour la tablette », puis envoyez ce lien dans Element. '
+      + 'Touchez le lien dans Element, ou faites un appui long sur le lien › Copier, et collez-le ici :</p>'
+      + '<input id="lienColle" placeholder="Coller le lien ici" autocomplete="off"><div class="err" id="lienErr"></div>'
+      + '<button class="bleu" onclick="ouvrirColle()">Ouvrir</button></div>';
+    if (brouillons.length) {
+      hh += '<div class="carte"><h2>Feuilles sur cet appareil</h2>';
+      brouillons.forEach(function (s) {
+        hh += '<div class="ligne"><div class="t"><div class="n">' + esc(s.plan.ref) + '</div><div class="d">' + esc(s.plan.prest || '') + ' · ' + s.signatures.length + ' signature(s)'
+          + (s.envoyeLe ? ' · envoyée le ' + frHeure(s.envoyeLe) : ' · pas encore envoyée') + '</div></div>'
+          + '<button class="lien" onclick="ouvrirBrouillon(\'' + esc(s.plan.ref) + '\')">Ouvrir</button></div>';
+      });
+      hh += '</div>';
+    }
+    app.innerHTML = hh;
+    return;
+  }
+  document.getElementById('titre').textContent = PLAN.ref;
+  document.getElementById('soustitre').textContent = [PLAN.prest, PLAN.type === 'SIMPLIFIE' ? 'plan simplifié' : 'plan annuel', 'site ' + (PLAN.site || '')].filter(Boolean).join(' · ');
+  var h = '';
+  if (MESSAGE) h += '<div class="msg ' + MESSAGE.genre + '">' + esc(MESSAGE.texte) + '</div>';
+  if (ANDROID && !NATIF) h += '<div class="msg info" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="flex:1;min-width:180px">Application « MTG Véhicule » installée ? Signez en plein écran dans l’application.</span>'
+    + '<a class="bouton" href="intent://plan?p=' + codeDans(location.hash) + '#Intent;scheme=mtgsig;package=' + APPLI + ';end">Ouvrir dans l’application</a></div>';
+  SECTIONS.forEach(function (s) {
+    var liste = ETAT.signatures.filter(function (x) { return s.conv ? x.type.indexOf('conv_') === 0 : x.type === s.type; });
+    var plein = s.max && PLAN[s.max] && liste.length >= PLAN[s.max];
+    h += '<div class="carte"><div class="tete"><h2>' + esc(s.titre) + (s.conv ? '' : ' (' + liste.length + (s.max && PLAN[s.max] ? '/' + PLAN[s.max] : '') + ')') + '</h2>';
+    if (!s.conv) h += '<button class="bleu" ' + (plein ? 'disabled' : '') + ' onclick="ouvrir(\'' + s.type + '\')">＋ ' + esc(s.bouton) + '</button>';
+    h += '</div><div class="aide">' + esc(s.aide) + (plein ? ' — toutes les lignes du plan sont remplies.' : '') + '</div>';
+    if (s.conv) {
+      [['conv_onera', "Pour l’ONERA"], ['conv_ee', "Pour l’entreprise extérieure"]].forEach(function (c) {
+        var x = liste.filter(function (y) { return y.type === c[0]; })[0];
+        h += x ? ligne(x) : '<div class="ligne"><div class="t vide">' + c[1] + '</div><button class="lien" onclick="ouvrir(\'' + c[0] + '\')">Faire signer</button></div>';
+      });
+    } else {
+      liste.forEach(function (x) { h += ligne(x); });
+      if (!liste.length) h += '<div class="vide">Personne n’a encore signé.</div>';
+    }
+    h += '</div>';
+  });
+  var n = ETAT.signatures.length;
+  h += '<div class="barre"><div class="etat">' + (n ? n + ' signature' + (n > 1 ? 's' : '') + (ETAT.envoyeLe ? ' · feuille envoyée le ' + frHeure(ETAT.envoyeLe) : ' · pas encore envoyée') : 'Aucune signature') + '</div>'
+    + (ETAT.envoyeLe ? '<button onclick="nouvelle()">Nouvelle feuille</button>' : '')
+    + (NATIF ? '' : '<button ' + (n ? '' : 'disabled') + ' onclick="enregistrer()">Enregistrer le PDF</button>')
+    + '<button class="vert" ' + (n ? '' : 'disabled') + ' onclick="envoyer()">Envoyer dans Element</button></div>';
+  app.innerHTML = h;
+}
+function ligne(x) {
+  return '<div class="ligne"><img src="' + x.image + '" alt=""><div class="t"><div class="n">' + esc(x.nom) + '</div><div class="d">'
+    + esc([x.qualite, x.entreprise, x.fonction].filter(Boolean).join(' · ')) + ' — ' + frHeure(x.signeLe) + '</div></div>'
+    + '<button class="lien" title="Supprimer" onclick="supprimer(\'' + x.id + '\')">Supprimer</button></div>';
+}
+function supprimer(id) {
+  var x = ETAT.signatures.filter(function (y) { return y.id === id; })[0]; if (!x) return;
+  if (!confirm('Supprimer la signature de ' + x.nom + ' ?')) return;
+  ETAT.signatures = ETAT.signatures.filter(function (y) { return y.id !== id; }); sauver(); MESSAGE = null; rendre();
+}
+function nouvelle() {
+  if (!confirm('Effacer les signatures de cette tablette pour commencer une nouvelle feuille ? (Vérifiez que la feuille envoyée est bien arrivée dans Element.)')) return;
+  ETAT = { lot: uuid(), signatures: [], envoyeLe: '', plan: PLAN, vu: new Date().toISOString() }; sauver(); MESSAGE = null; rendre();
+}
+
+// ───────── pavé de signature : 1) qui signe  2) signature en plein écran, page bloquée ─────────
+var PAVE = null;
+var CONF = { visite: { t: 'Signature – visite d’inspection commune', c: ['qualite', 'entreprise'], e: '' },
+  entreprise: { t: 'Émargement des entreprises', c: ['entreprise'], e: '' },
+  personnel: { t: 'Émargement du personnel de l’entreprise extérieure', c: ['entreprise', 'fonction'], e: '' },
+  conv_onera: { t: 'Convention de prêt – pour l’ONERA', c: [], e: 'ONERA' },
+  conv_ee: { t: 'Convention de prêt – pour l’entreprise extérieure', c: ['entreprise'], e: '' } };
+var defilement = 0;
+function bloquer(oui) {
+  if (oui) { defilement = window.scrollY; document.body.style.top = (-defilement) + 'px'; document.body.classList.add('bloque'); }
+  else { document.body.classList.remove('bloque'); document.body.style.top = ''; window.scrollTo(0, defilement); }
+}
+function ouvrir(type) {
+  var conf = CONF[type], ent = conf.e || (type === 'visite' ? '' : (PLAN.prest || ''));
+  var d = document.createElement('div'); d.className = 'fond';
+  var h = '<div class="modal"><h3>' + esc(conf.t) + '</h3><div class="grille">'
+    + '<label><span>Nom et prénom</span><input id="pNom" autocomplete="off" autocapitalize="words"></label>';
+  if (conf.c.indexOf('qualite') >= 0) h += '<label><span>Qualité</span><select id="pQual"><option value="">—</option>' + QUALITES.map(function (q) { return '<option>' + esc(q) + '</option>'; }).join('') + '</select></label>';
+  if (conf.c.indexOf('entreprise') >= 0) h += '<label><span>Entreprise</span><input id="pEnt" value="' + esc(ent) + '"></label>';
+  if (conf.c.indexOf('fonction') >= 0) h += '<label><span>Fonction</span><input id="pFct"></label>';
+  h += '</div><div class="err" id="pErr"></div><div style="display:flex;justify-content:flex-end;gap:10px"><button onclick="fermer()">Annuler</button><button class="bleu" onclick="versSignature()">Signer ›</button></div></div>';
+  d.innerHTML = h; document.body.appendChild(d);
+  PAVE = { type: type, el: d, plein: null, traits: [], trait: null, l: 0, h: 0, infos: null };
+  if (type === 'visite' && !ETAT.signatures.some(function (s) { return s.type === 'visite'; }) && PLAN.resp) {
+    document.getElementById('pNom').value = PLAN.resp; document.getElementById('pQual').value = QUALITES[0]; document.getElementById('pEnt').value = 'ONERA';
+  }
+  if (type === 'conv_onera' && PLAN.resp) document.getElementById('pNom').value = PLAN.resp;
+}
+function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
+function versSignature() {
+  var nom = val('pNom');
+  if (!nom) { document.getElementById('pErr').textContent = 'Indiquer le nom du signataire'; return; }
+  PAVE.infos = { nom: nom.slice(0, 120), entreprise: val('pEnt').slice(0, 120), fonction: val('pFct').slice(0, 120), qualite: val('pQual').slice(0, 60) };
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // ferme le clavier avant de signer
+  PAVE.el.style.display = 'none';
+  var p = document.createElement('div'); p.className = 'plein';
+  p.innerHTML = '<div class="haut"><b>' + esc(PAVE.infos.nom) + '</b><div>' + esc([PAVE.infos.qualite, PAVE.infos.entreprise, PAVE.infos.fonction].filter(Boolean).join(' · '))
+    + '</div><div>En signant, la personne atteste avoir pris connaissance du plan de prévention.</div><div class="tourne" id="pTourne"></div></div>'
+    + '<div class="zone"><canvas id="toile"></canvas><div class="ligneSig"></div><div class="indic" id="pIndic">Signez ici</div></div>'
+    + '<div class="bas"><button onclick="retourInfos()">‹ Retour</button><button onclick="effacer()">Effacer</button><button class="bleu" onclick="valider()">Valider</button></div>';
+  document.body.appendChild(p); PAVE.plein = p; bloquer(true); pleinEcran(true);
+  var c = document.getElementById('toile');
+  // aucun geste sur le pavé ne doit faire défiler, zoomer ou recharger la page
+  p.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+  c.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+  p.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  function pos(e) { var r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  c.addEventListener('pointerdown', function (e) { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (x) {}
+    PAVE.trait = [pos(e)]; PAVE.traits.push(PAVE.trait); dessiner(); document.getElementById('pIndic').style.display = 'none'; });
+  c.addEventListener('pointermove', function (e) { if (!PAVE || !PAVE.trait) return; e.preventDefault();
+    var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!evs.length) evs = [e];
+    evs.forEach(function (x) { PAVE.trait.push(pos(x)); }); dessinerFin(); });
+  ['pointerup', 'pointercancel'].forEach(function (ev) { c.addEventListener(ev, function () { if (PAVE) PAVE.trait = null; }); });
+  requestAnimationFrame(preparer);
+}
+function preparer() {
+  if (!PAVE || !PAVE.plein) return;
+  var c = document.getElementById('toile'), r = c.getBoundingClientRect(), k = window.devicePixelRatio || 1;
+  if (PAVE.l && (Math.abs(r.width - PAVE.l) > 2 || Math.abs(r.height - PAVE.h) > 2) && PAVE.traits.length) {
+    // écran tourné pendant la signature : on repart d'un cadre vide
+    PAVE.traits = []; PAVE.trait = null;
+    var ind = document.getElementById('pIndic'); ind.textContent = 'Écran tourné : signez à nouveau'; ind.style.display = '';
+  }
+  PAVE.l = r.width; PAVE.h = r.height;
+  c.width = Math.round(r.width * k); c.height = Math.round(r.height * k);
+  document.getElementById('pTourne').textContent = (r.height > r.width * 1.1 && r.width < 600) ? 'Astuce : tournez le téléphone à l’horizontale pour plus de place.' : '';
+  dessiner();
+}
+function contexte() { var c = document.getElementById('toile'), g = c.getContext('2d'), k = c.width / (PAVE.l || 1);
+  g.setTransform(k, 0, 0, k, 0, 0); g.strokeStyle = '#0b1f5c'; g.fillStyle = '#0b1f5c'; g.lineWidth = 2.6; g.lineCap = 'round'; g.lineJoin = 'round'; return g; }
+function dessiner() {
+  var g = contexte(); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore();
+  PAVE.traits.forEach(function (t) { tracer(g, t, 0); });
+}
+function dessinerFin() { var t = PAVE.trait; if (t.length > 1) tracer(contexte(), t, t.length - 2); }
+function tracer(g, t, de) {
+  if (t.length === 1) { g.beginPath(); g.arc(t[0][0], t[0][1], 1.3, 0, 7); g.fill(); return; }
+  g.beginPath(); g.moveTo(t[de][0], t[de][1]); for (var i = de + 1; i < t.length; i++) g.lineTo(t[i][0], t[i][1]); g.stroke();
+}
+function effacer() { if (!PAVE) return; PAVE.traits = []; PAVE.trait = null; dessiner(); document.getElementById('pIndic').style.display = ''; }
+function pleinEcran(oui) {
+  if (NATIF) return;
+  try {
+    var d = document.documentElement;
+    if (oui && !document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: 'hide' }).catch(function () {});
+    if (!oui && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+  } catch (e) {}
+}
+function retourInfos() { if (PAVE.plein) PAVE.plein.remove(); PAVE.plein = null; PAVE.traits = []; PAVE.l = 0; bloquer(false); pleinEcran(false); PAVE.el.style.display = ''; }
+function fermer() { if (!PAVE) return; if (PAVE.plein) { PAVE.plein.remove(); bloquer(false); pleinEcran(false); } PAVE.el.remove(); PAVE = null; }
+window.addEventListener('resize', function () { if (PAVE && PAVE.plein) requestAnimationFrame(preparer); });
+function valider() {
+  var pts = [].concat.apply([], PAVE.traits);
+  if (!pts.length || (PAVE.traits.length === 1 && pts.length < 3)) { alert('Signez dans le cadre'); return; }
+  var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, m = 12;
+  pts.forEach(function (q) { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); });
+  x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(PAVE.l, x1 + m); y1 = Math.min(PAVE.h, y1 + m);
+  var c = document.getElementById('toile'), k = c.width / PAVE.l, w = (x1 - x0) * k, hh = (y1 - y0) * k;
+  var s = document.createElement('canvas'), ech = Math.min(1, 600 / w);
+  s.width = Math.max(1, Math.round(w * ech)); s.height = Math.max(1, Math.round(hh * ech));
+  var g = s.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, s.width, s.height); g.drawImage(c, x0 * k, y0 * k, w, hh, 0, 0, s.width, s.height);
+  var i = PAVE.infos;
+  var sig = { id: uuid(), type: PAVE.type, nom: i.nom, entreprise: i.entreprise, fonction: i.fonction, qualite: i.qualite,
+    image: s.toDataURL('image/jpeg', 0.85), l: s.width, h: s.height, signeLe: new Date().toISOString() };
+  if (sig.type.indexOf('conv_') === 0) ETAT.signatures = ETAT.signatures.filter(function (y) { return y.type !== sig.type; });
+  ETAT.signatures.push(sig); ETAT.envoyeLe = '';
+  if (!sauver()) { ETAT.signatures.pop(); return; }
+  fermer(); MESSAGE = null; rendre();
+}
+
+// ───────── PDF (feuille lisible + données pour l'import) ─────────
+var WIN = { 0x2019: 0x92, 0x2018: 0x91, 0x201C: 0x93, 0x201D: 0x94, 0x2013: 0x96, 0x2014: 0x97, 0x2026: 0x85, 0x20AC: 0x80, 0x0153: 0x9C, 0x0152: 0x8C, 0x00A0: 0x20, 0x202F: 0x20, 0x203A: 0x9B, 0x2039: 0x8B };
+function hexTxt(s) { var o = '<'; for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); c = WIN[c] || (c < 256 ? c : 63); o += (c + 256).toString(16).slice(1); } return o + '>'; }
+function couper(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+function b64Utf8(s) { var u = new TextEncoder().encode(s), b = ''; for (var i = 0; i < u.length; i += 8192) b += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(b); }
+function jpegOctets(url) { var b = atob(url.split(',')[1]), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+function construirePdf() {
+  var maintenant = new Date().toISOString();
+  var lot = { format: 'mtg-signatures', version: 1, id: ETAT.lot, planId: PLAN.id, reference: PLAN.ref, creeLe: maintenant, appli: VERSION_APP,
+    signatures: ETAT.signatures.map(function (s) { return { id: s.id, type: s.type, nom: s.nom, entreprise: s.entreprise, fonction: s.fonction, qualite: s.qualite, image: s.image, signeLe: s.signeLe }; }) };
+  var objets = [], lib = { visite: 'Visite', entreprise: 'Émarg. entreprise', personnel: 'Émarg. personnel', conv_onera: 'Convention – ONERA', conv_ee: 'Convention – EE' };
+  function obj(contenu) { objets.push(contenu); return objets.length; }
+  // 1 catalogue, 2 pages, 3-4 polices (réservés)
+  obj(null); obj(null);
+  var F1 = obj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  var F2 = obj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  var pages = [], parPage = 12, sigs = ETAT.signatures.slice();
+  var ordre = ['visite', 'entreprise', 'personnel', 'conv_onera', 'conv_ee'];
+  sigs.sort(function (a, b) { return ordre.indexOf(a.type) - ordre.indexOf(b.type) || (a.signeLe < b.signeLe ? -1 : 1); });
+  var nbPages = Math.max(1, Math.ceil(sigs.length / parPage));
+  for (var p = 0; p < nbPages; p++) {
+    var lignes = sigs.slice(p * parPage, (p + 1) * parPage), xo = '', cs = [];
+    function t(f, taille, x, y, s) { cs.push('BT /' + f + ' ' + taille + ' Tf ' + x + ' ' + y + ' Td ' + hexTxt(s) + ' Tj ET'); }
+    t('F2', 15, 40, 800, 'ONERA – Feuille de signatures du plan de prévention');
+    t('F1', 11, 40, 782, PLAN.ref + ' – ' + (PLAN.prest || '') + ' – site ' + (PLAN.site || ''));
+    t('F1', 9, 40, 768, 'Feuille établie sur tablette (MTG Signatures v' + VERSION_APP + ') le ' + frHeure(maintenant) + ' – page ' + (p + 1) + '/' + nbPages);
+    var X = [40, 130, 260, 400, 470, 555], y = 740;
+    cs.push('0.85 0.92 1 rg ' + X[0] + ' ' + y + ' ' + (X[5] - X[0]) + ' 20 re f 0 g');
+    ['Signature de', 'Nom', 'Entreprise / qualité', 'Signé le', 'Signature'].forEach(function (s, i) { t('F2', 9, X[i] + 3, y + 7, s); });
+    cs.push('0.5 G 0.5 w');
+    lignes.forEach(function (s, i) {
+      var yb = y - (i + 1) * 50;
+      cs.push(X[0] + ' ' + yb + ' ' + (X[5] - X[0]) + ' 50 re S');
+      for (var k = 1; k < 5; k++) cs.push(X[k] + ' ' + yb + ' m ' + X[k] + ' ' + (yb + 50) + ' l S');
+      t('F1', 8.5, X[0] + 3, yb + 28, lib[s.type] || s.type);
+      t('F1', 9, X[1] + 3, yb + 28, couper(s.nom, 26));
+      t('F1', 8.5, X[2] + 3, yb + 31, couper(s.entreprise || '', 30));
+      t('F1', 8, X[2] + 3, yb + 19, couper([s.qualite, s.fonction].filter(Boolean).join(' · '), 32));
+      var d = new Date(s.signeLe);
+      t('F1', 8.5, X[3] + 3, yb + 31, d.toLocaleDateString('fr-FR')); t('F1', 8.5, X[3] + 3, yb + 19, d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
+      var j = jpegOctets(s.image), im = obj({ dict: '<< /Type /XObject /Subtype /Image /Width ' + s.l + ' /Height ' + s.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + j.length + ' >>', data: j });
+      var bw = X[5] - X[4] - 6, bh = 44, e = Math.min(bw / s.l, bh / s.h), w = s.l * e, h = s.h * e;
+      xo += '/Im' + i + ' ' + im + ' 0 R ';
+      cs.push('q ' + w.toFixed(2) + ' 0 0 ' + h.toFixed(2) + ' ' + (X[4] + 3 + (bw - w) / 2).toFixed(2) + ' ' + (yb + 3 + (bh - h) / 2).toFixed(2) + ' cm /Im' + i + ' Do Q');
+    });
+    t('F1', 8, 40, 40, 'Fichier à déposer dans Gestion MTG : Plans de prévention › ' + PLAN.ref + ' › Signatures › Importer la feuille de la tablette.');
+    var flux = cs.join('\n'), c = obj('<< /Length ' + flux.length + ' >>\nstream\n' + flux + '\nendstream');
+    pages.push(obj('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents ' + c + ' 0 R /Resources << /Font << /F1 ' + F1 + ' 0 R /F2 ' + F2 + ' 0 R >> /XObject << ' + xo + '>> >> >>'));
+  }
+  var charge = '%MTGSIG1-BEGIN\n' + b64Utf8(JSON.stringify(lot)).replace(/(.{76})/g, '$1\n') + '\n%MTGSIG1-END';
+  var dn = obj('<< /Type /MTGSignatures /Length ' + charge.length + ' >>\nstream\n' + charge + '\nendstream');
+  objets[0] = '<< /Type /Catalog /Pages 2 0 R /MTGSignatures ' + dn + ' 0 R >>';
+  objets[1] = '<< /Type /Pages /Count ' + pages.length + ' /Kids [' + pages.map(function (n) { return n + ' 0 R'; }).join(' ') + '] >>';
+  // assemblage
+  var morceaux = [], taille = 0, decal = [];
+  function ajoute(x) { if (typeof x === 'string') { var u = new Uint8Array(x.length); for (var i = 0; i < x.length; i++) u[i] = x.charCodeAt(i) & 255; x = u; } morceaux.push(x); taille += x.length; }
+  ajoute('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  objets.forEach(function (o, i) {
+    decal.push(taille); ajoute((i + 1) + ' 0 obj\n');
+    if (typeof o === 'string') ajoute(o); else { ajoute(o.dict + '\nstream\n'); ajoute(o.data); ajoute('\nendstream'); }
+    ajoute('\nendobj\n');
+  });
+  var xref = taille, x = 'xref\n0 ' + (objets.length + 1) + '\n0000000000 65535 f \n';
+  decal.forEach(function (d) { x += ('0000000000' + d).slice(-10) + ' 00000 n \n'; });
+  ajoute(x + 'trailer\n<< /Size ' + (objets.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+  var tout = new Uint8Array(taille), o = 0; morceaux.forEach(function (m) { tout.set(m, o); o += m.length; });
+  return tout;
+}
+function nomFichier() { var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
+  return 'signatures_' + PLAN.ref + '_' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '_' + z(d.getHours()) + 'h' + z(d.getMinutes()) + '.pdf'; }
+function envoye() { ETAT.envoyeLe = new Date().toISOString(); sauver(); }
+function enregistrer() {
+  var a = document.createElement('a'), url = URL.createObjectURL(new Blob([construirePdf()], { type: 'application/pdf' }));
+  a.href = url; a.download = nomFichier(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+  envoye(); alerte('info', 'PDF enregistré dans Téléchargements. Dans Element : salon › trombone › Fichier › Téléchargements › ' + a.download);
+}
+function base64(u) { var b = ''; for (var i = 0; i < u.length; i += 8192) b += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(b); }
+function envoyerNatif() {
+  var P = window.Capacitor.Plugins, nom = nomFichier();
+  P.Filesystem.writeFile({ path: nom, data: base64(construirePdf()), directory: 'CACHE' })
+    .then(function (r) { return P.Share.share({ files: [r.uri], dialogTitle: 'Envoyer avec Element' }); })
+    .then(function () { envoye(); alerte('ok', 'Feuille partagée. Vérifiez qu’elle est arrivée dans le salon Element avant de commencer une nouvelle feuille.'); })
+    .catch(function (e) { var m = String((e && (e.message || e.errorMessage)) || e || ''); if (/cancel|annul/i.test(m)) return; alerte('ko', 'Partage impossible : ' + m); });
+}
+function envoyer() {
+  if (NATIF) return envoyerNatif();
+  // partage appelé directement dans le clic (aucune attente avant share)
+  var f = new File([construirePdf()], nomFichier(), { type: 'application/pdf' });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) {
+    navigator.share({ files: [f] }).then(function () { envoye(); alerte('ok', 'Feuille partagée. Vérifiez qu’elle est arrivée dans le salon Element avant de commencer une nouvelle feuille.'); })
+      .catch(function (e) { if (e && e.name === 'AbortError') return; enregistrer(); });
+  } else enregistrer();
+}
+if (PLAN) charger();
+rendre();
+window.addEventListener('hashchange', function () { location.reload(); });
+if (NATIF && window.Capacitor.Plugins.App) {
+  window.Capacitor.Plugins.App.addListener('appUrlOpen', function (e) { var c = codeDans(e && e.url); if (c && decoder(c)) allerA(c); });
+}
+</script>
 </body>
 </html>
