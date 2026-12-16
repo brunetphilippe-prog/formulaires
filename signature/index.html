@@ -45,6 +45,7 @@
     .barre{padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:8px} .barre .etat{min-width:100%;font-size:14px}
     .barre button{flex:1;padding:12px 6px}
   }
+.msg a.bouton{background:#1d4ed8;color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:600}
   .version{color:#94a3b8;font-size:12px;text-align:center;padding:10px}
 </style>
 </head>
@@ -54,19 +55,24 @@
 <div class="version">MTG Signatures · version <span id="ver"></span> · les signatures restent sur cet appareil jusqu'à l'envoi dans Element</div>
 <script>
 'use strict';
-var VERSION_APP = 2;
-document.getElementById('ver').textContent = VERSION_APP;
+var VERSION_APP = 3;
+// NATIF = page ouverte dans l'application Android « MTG Véhicule » (APK Capacitor) : plein écran, partage natif.
+var NATIF = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+var ANDROID = /Android/i.test(navigator.userAgent);
+var APPLI = 'fr.mtg.etatvehicule';
+document.getElementById('ver').textContent = VERSION_APP + (NATIF ? ' · app Android' : '');
 
 // ───────── lecture du lien ─────────
-function lireLien() {
-  var h = location.hash.replace(/^#/, ''); var m = /(?:^|&)p=([^&]+)/.exec(h); if (!m) return null;
+function decoder(code) {
   try {
-    var b = m[1].replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
+    var b = code.replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
     var bin = atob(b), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     var o = JSON.parse(new TextDecoder().decode(u));
     if (!o || o.v !== 1 || !o.id || !o.ref) return null; return o;
   } catch (e) { return null; }
 }
+function codeDans(texte) { var m = /[#&?]p=([A-Za-z0-9_-]+)/.exec(String(texte || '')); return m ? m[1] : ''; }
+function lireLien() { var c = codeDans(location.hash); return c ? decoder(c) : null; }
 var PLAN = lireLien();
 var CLE = PLAN ? 'mtg-signatures-' + PLAN.ref : '';
 var ETAT = { lot: '', signatures: [], envoyeLe: '' };
@@ -74,7 +80,7 @@ function uuid() { if (window.crypto && crypto.randomUUID) return crypto.randomUU
   var b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
   var h = Array.from(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
   return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20); }
-function charger() { try { var s = JSON.parse(localStorage.getItem(CLE) || 'null'); if (s && s.signatures) ETAT = s; } catch (e) {} if (!ETAT.lot) ETAT.lot = uuid(); }
+function charger() { try { var s = JSON.parse(localStorage.getItem(CLE) || 'null'); if (s && s.signatures) ETAT = s; } catch (e) {} if (!ETAT.lot) ETAT.lot = uuid(); ETAT.plan = PLAN; ETAT.vu = new Date().toISOString(); sauver(); }
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(ETAT)); return true; } catch (e) { alerte('ko', 'Mémoire de la tablette pleine : envoyez la feuille dans Element maintenant.'); return false; } }
 
 // ───────── affichage ─────────
@@ -90,16 +96,40 @@ function frHeure(iso) { var d = new Date(iso); return d.toLocaleDateString('fr-F
 var MESSAGE = null;
 function alerte(genre, texte) { MESSAGE = { genre: genre, texte: texte }; rendre(); window.scrollTo(0, 0); }
 
+function encoder(o) { var u = new TextEncoder().encode(JSON.stringify(o)), b = ''; for (var i = 0; i < u.length; i++) b += String.fromCharCode(u[i]);
+  return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function allerA(code) { if (location.hash === '#p=' + code) location.reload(); else location.hash = 'p=' + code; }
+function ouvrirColle() { var c = codeDans(val('lienColle')); if (!c || !decoder(c)) { document.getElementById('lienErr').textContent = 'Lien non reconnu : copiez le lien complet reçu dans Element.'; return; } allerA(c); }
+function ouvrirBrouillon(ref) { try { var s = JSON.parse(localStorage.getItem('mtg-signatures-' + ref)); if (s && s.plan) allerA(encoder(s.plan)); } catch (e) {} }
 function rendre() {
   var app = document.getElementById('app');
   if (!PLAN) {
-    app.innerHTML = '<div class="carte"><h2>Lien incomplet</h2><p>Ouvrez cette page depuis le lien « tablette » envoyé dans Element depuis Gestion MTG (fiche du plan › onglet Signatures).</p></div>';
+    var brouillons = [];
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf('mtg-signatures-') !== 0) continue;
+      var s = JSON.parse(localStorage.getItem(k)); if (s && s.plan) brouillons.push(s); } } catch (e) {}
+    brouillons.sort(function (a, b) { return (b.vu || '') < (a.vu || '') ? -1 : 1; });
+    var hh = '<div class="carte"><h2>Ouvrir un plan</h2><p class="aide">Dans Gestion MTG : fiche du plan › onglet Signatures › « Copier le lien pour la tablette », puis envoyez ce lien dans Element. '
+      + 'Touchez le lien dans Element, ou faites un appui long sur le lien › Copier, et collez-le ici :</p>'
+      + '<input id="lienColle" placeholder="Coller le lien ici" autocomplete="off"><div class="err" id="lienErr"></div>'
+      + '<button class="bleu" onclick="ouvrirColle()">Ouvrir</button></div>';
+    if (brouillons.length) {
+      hh += '<div class="carte"><h2>Feuilles sur cet appareil</h2>';
+      brouillons.forEach(function (s) {
+        hh += '<div class="ligne"><div class="t"><div class="n">' + esc(s.plan.ref) + '</div><div class="d">' + esc(s.plan.prest || '') + ' · ' + s.signatures.length + ' signature(s)'
+          + (s.envoyeLe ? ' · envoyée le ' + frHeure(s.envoyeLe) : ' · pas encore envoyée') + '</div></div>'
+          + '<button class="lien" onclick="ouvrirBrouillon(\'' + esc(s.plan.ref) + '\')">Ouvrir</button></div>';
+      });
+      hh += '</div>';
+    }
+    app.innerHTML = hh;
     return;
   }
   document.getElementById('titre').textContent = PLAN.ref;
   document.getElementById('soustitre').textContent = [PLAN.prest, PLAN.type === 'SIMPLIFIE' ? 'plan simplifié' : 'plan annuel', 'site ' + (PLAN.site || '')].filter(Boolean).join(' · ');
   var h = '';
   if (MESSAGE) h += '<div class="msg ' + MESSAGE.genre + '">' + esc(MESSAGE.texte) + '</div>';
+  if (ANDROID && !NATIF) h += '<div class="msg info" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="flex:1;min-width:180px">Application « MTG Véhicule » installée ? Signez en plein écran dans l’application.</span>'
+    + '<a class="bouton" href="intent://plan?p=' + codeDans(location.hash) + '#Intent;scheme=mtgsig;package=' + APPLI + ';end">Ouvrir dans l’application</a></div>';
   SECTIONS.forEach(function (s) {
     var liste = ETAT.signatures.filter(function (x) { return s.conv ? x.type.indexOf('conv_') === 0 : x.type === s.type; });
     var plein = s.max && PLAN[s.max] && liste.length >= PLAN[s.max];
@@ -120,7 +150,7 @@ function rendre() {
   var n = ETAT.signatures.length;
   h += '<div class="barre"><div class="etat">' + (n ? n + ' signature' + (n > 1 ? 's' : '') + (ETAT.envoyeLe ? ' · feuille envoyée le ' + frHeure(ETAT.envoyeLe) : ' · pas encore envoyée') : 'Aucune signature') + '</div>'
     + (ETAT.envoyeLe ? '<button onclick="nouvelle()">Nouvelle feuille</button>' : '')
-    + '<button ' + (n ? '' : 'disabled') + ' onclick="enregistrer()">Enregistrer le PDF</button>'
+    + (NATIF ? '' : '<button ' + (n ? '' : 'disabled') + ' onclick="enregistrer()">Enregistrer le PDF</button>')
     + '<button class="vert" ' + (n ? '' : 'disabled') + ' onclick="envoyer()">Envoyer dans Element</button></div>';
   app.innerHTML = h;
 }
@@ -136,7 +166,7 @@ function supprimer(id) {
 }
 function nouvelle() {
   if (!confirm('Effacer les signatures de cette tablette pour commencer une nouvelle feuille ? (Vérifiez que la feuille envoyée est bien arrivée dans Element.)')) return;
-  ETAT = { lot: uuid(), signatures: [], envoyeLe: '' }; sauver(); MESSAGE = null; rendre();
+  ETAT = { lot: uuid(), signatures: [], envoyeLe: '', plan: PLAN, vu: new Date().toISOString() }; sauver(); MESSAGE = null; rendre();
 }
 
 // ───────── pavé de signature : 1) qui signe  2) signature en plein écran, page bloquée ─────────
@@ -179,7 +209,7 @@ function versSignature() {
     + '</div><div>En signant, la personne atteste avoir pris connaissance du plan de prévention.</div><div class="tourne" id="pTourne"></div></div>'
     + '<div class="zone"><canvas id="toile"></canvas><div class="ligneSig"></div><div class="indic" id="pIndic">Signez ici</div></div>'
     + '<div class="bas"><button onclick="retourInfos()">‹ Retour</button><button onclick="effacer()">Effacer</button><button class="bleu" onclick="valider()">Valider</button></div>';
-  document.body.appendChild(p); PAVE.plein = p; bloquer(true);
+  document.body.appendChild(p); PAVE.plein = p; bloquer(true); pleinEcran(true);
   var c = document.getElementById('toile');
   // aucun geste sur le pavé ne doit faire défiler, zoomer ou recharger la page
   p.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
@@ -219,8 +249,16 @@ function tracer(g, t, de) {
   g.beginPath(); g.moveTo(t[de][0], t[de][1]); for (var i = de + 1; i < t.length; i++) g.lineTo(t[i][0], t[i][1]); g.stroke();
 }
 function effacer() { if (!PAVE) return; PAVE.traits = []; PAVE.trait = null; dessiner(); document.getElementById('pIndic').style.display = ''; }
-function retourInfos() { if (PAVE.plein) PAVE.plein.remove(); PAVE.plein = null; PAVE.traits = []; PAVE.l = 0; bloquer(false); PAVE.el.style.display = ''; }
-function fermer() { if (!PAVE) return; if (PAVE.plein) { PAVE.plein.remove(); bloquer(false); } PAVE.el.remove(); PAVE = null; }
+function pleinEcran(oui) {
+  if (NATIF) return;
+  try {
+    var d = document.documentElement;
+    if (oui && !document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: 'hide' }).catch(function () {});
+    if (!oui && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+  } catch (e) {}
+}
+function retourInfos() { if (PAVE.plein) PAVE.plein.remove(); PAVE.plein = null; PAVE.traits = []; PAVE.l = 0; bloquer(false); pleinEcran(false); PAVE.el.style.display = ''; }
+function fermer() { if (!PAVE) return; if (PAVE.plein) { PAVE.plein.remove(); bloquer(false); pleinEcran(false); } PAVE.el.remove(); PAVE = null; }
 window.addEventListener('resize', function () { if (PAVE && PAVE.plein) requestAnimationFrame(preparer); });
 function valider() {
   var pts = [].concat.apply([], PAVE.traits);
@@ -317,7 +355,16 @@ function enregistrer() {
   a.href = url; a.download = nomFichier(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
   envoye(); alerte('info', 'PDF enregistré dans Téléchargements. Dans Element : salon › trombone › Fichier › Téléchargements › ' + a.download);
 }
+function base64(u) { var b = ''; for (var i = 0; i < u.length; i += 8192) b += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(b); }
+function envoyerNatif() {
+  var P = window.Capacitor.Plugins, nom = nomFichier();
+  P.Filesystem.writeFile({ path: nom, data: base64(construirePdf()), directory: 'CACHE' })
+    .then(function (r) { return P.Share.share({ files: [r.uri], dialogTitle: 'Envoyer avec Element' }); })
+    .then(function () { envoye(); alerte('ok', 'Feuille partagée. Vérifiez qu’elle est arrivée dans le salon Element avant de commencer une nouvelle feuille.'); })
+    .catch(function (e) { var m = String((e && (e.message || e.errorMessage)) || e || ''); if (/cancel|annul/i.test(m)) return; alerte('ko', 'Partage impossible : ' + m); });
+}
 function envoyer() {
+  if (NATIF) return envoyerNatif();
   // partage appelé directement dans le clic (aucune attente avant share)
   var f = new File([construirePdf()], nomFichier(), { type: 'application/pdf' });
   if (navigator.canShare && navigator.canShare({ files: [f] })) {
@@ -328,6 +375,9 @@ function envoyer() {
 if (PLAN) charger();
 rendre();
 window.addEventListener('hashchange', function () { location.reload(); });
+if (NATIF && window.Capacitor.Plugins.App) {
+  window.Capacitor.Plugins.App.addListener('appUrlOpen', function (e) { var c = codeDans(e && e.url); if (c && decoder(c)) allerA(c); });
+}
 </script>
 </body>
 </html>
